@@ -1,0 +1,50 @@
+name: Update Homebrew formula
+
+on:
+  schedule:
+    - cron: '27 */6 * * *'
+  workflow_dispatch:
+    inputs:
+      tag:
+        description: 'Stable release tag such as v0.1.0. Leave blank for the latest stable release.'
+        type: string
+  push:
+    branches: [main]
+    paths:
+      - .github/workflows/bump.yml
+      - scripts/bump.sh
+
+permissions:
+  contents: write
+
+concurrency:
+  group: bump-formula
+  cancel-in-progress: false
+
+jobs:
+  bump:
+    if: github.ref_name == github.event.repository.default_branch
+    runs-on: ubuntu-24.04
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+
+      - name: Generate and verify formula
+        env:
+          RELEASE_TAG: ${{ inputs.tag }}
+        run: ./scripts/bump.sh "$RELEASE_TAG"
+
+      - name: Update the tap if the formula changed
+        shell: bash
+        run: |
+          if [[ ! -f Formula/norra.rb ]]; then
+            exit 0
+          fi
+          git add -- Formula/norra.rb
+          if git diff --cached --quiet -- Formula/norra.rb; then
+            exit 0
+          fi
+          git -c user.name='github-actions[bot]' \
+              -c user.email='41898282+github-actions[bot]@users.noreply.github.com' \
+              commit -m 'Update Norra formula' -- Formula/norra.rb
+          git push origin "HEAD:$GITHUB_REF"
