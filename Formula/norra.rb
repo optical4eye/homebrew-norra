@@ -1,9 +1,9 @@
 class Norra < Formula
   desc "Terminal system monitor for Apple Silicon"
   homepage "https://github.com/optical4eye/norra"
-  url "https://github.com/optical4eye/norra/releases/download/v0.3.2/norra-v0.3.2-macos-arm64.tar.gz"
-  version "0.3.2"
-  sha256 "9831d83cb3561a1bd8a9ae61d35be194fc3b903a67c603eaa380a96be73af70a"
+  url "https://github.com/optical4eye/norra/releases/download/v0.3.3/norra-v0.3.3-macos-arm64.tar.gz"
+  version "0.3.3"
+  sha256 "addc08a33fc835be573f07e971fd90704727bd08e1014652333a7386c343bac1"
   license "MIT"
 
   livecheck do
